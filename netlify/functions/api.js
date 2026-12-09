@@ -326,6 +326,18 @@ export async function handler(event) {
     const method = event.httpMethod;
     const path = event.path.split('/').filter(Boolean).at(-1);
     if (!['GET', 'POST'].includes(method)) return reply(405, { error: 'Método inválido' });
+      if (method === 'GET' && path === 'firebase-config') {
+        const config = {
+          apiKey: process.env.VITE_FIREBASE_API_KEY,
+          authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
+          projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+          appId: process.env.VITE_FIREBASE_APP_ID,
+        };
+        if (Object.values(config).some(value => !value?.trim())) {
+          return reply(503, { error: 'Falta configurar Firebase web en Netlify Functions.' });
+        }
+        return reply(200, config);
+      }
     const body = method === 'POST' ? parseBody(event) : {};
     const db = store();
     const user = await authenticate(event.headers);
