@@ -1,4 +1,9 @@
-El Spa de tu Hogar · Alpha 0.4.1
+El Spa de tu Hogar · Alpha 0.4.2
+
+Resultado actual de la migración de funciones
+- 27 pruebas aprobadas y compilación de producción local aprobada.
+- Las pruebas de integración usan Request y Response a través de las funciones exportadas por defecto. Verifican rutas separadas, cuerpo, cabeceras, cierre de sesión y cookie administrativa.
+- La publicación en Netlify sigue pendiente.
 
 Resultado actual de la corrección Netlify
 - 26 pruebas aprobadas.

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 0.4.2-alpha
+
+- Las APIs pública y administrativa usan el formato actual de Netlify Functions. Se mantienen las rutas de la tienda y del panel y se elimina la dependencia del límite de 4 KB del modo Lambda compatible.
+- Compilación local y 27 pruebas aprobadas, incluidas solicitudes y respuestas HTTP con cookie administrativa. Publicación real pendiente.
+
 ## 0.4.1-alpha
 
 - La tienda carga los cuatro campos públicos de Firebase desde `/api/firebase-config` al abrirse. Vite ya no incorpora la clave web del proyecto en su salida de compilación.

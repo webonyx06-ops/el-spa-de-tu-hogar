@@ -1,4 +1,5 @@
 import { adminOperation, parseBody, reply } from './api.js';
+import { dispatch } from './http.js';
 import {
   accessLog, adminProvider, checkOrigin, checkPassword, cookie, error, openSession,
   readSession, reserveAttempt, sessionRef, store,
@@ -94,7 +95,13 @@ async function setupTotp(db, session, body, action) {
   return respond(200, { ok: true }, cookie());
 }
 
-export async function handler(event) {
+export const config = { path: '/api/admi/:action' };
+
+export default function adminApi(request) {
+  return dispatch(request, handleRequest);
+}
+
+async function handleRequest(event) {
   try {
     const method = event.httpMethod;
     const action = event.path.split('/').filter(Boolean).at(-1);

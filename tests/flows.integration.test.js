@@ -58,6 +58,7 @@ function memoryDatabase() {
         create: (ref, data) => pending.push(() => { assert(!docs.has(ref.path)); write(ref, data, false); }),
         update: (ref, data) => pending.push(() => { assert(docs.has(ref.path)); write(ref, data, true); }),
         set: (ref, data, options) => pending.push(() => write(ref, data, options?.merge)),
+        delete: ref => pending.push(() => docs.delete(ref.path)),
       });
       pending.forEach(command => command());
       return result;
@@ -68,8 +69,8 @@ function memoryDatabase() {
 const db = globalThis.testDb = memoryDatabase();
 process.env.FIREBASE_SERVICE_ACCOUNT_JSON = '{"project_id":"commercial-fixture"}';
 process.env.ADMIN_ORIGIN = 'https://test.example';
-const { handler: publicApi } = await import('../netlify/functions/api.js');
-const { handler: privateApi } = await import('../netlify/functions/admin-api.js');
+const { default: publicApi, config: publicRoute } = await import('../netlify/functions/api.js');
+const { default: privateApi, config: privateRoute } = await import('../netlify/functions/admin-api.js');
 const token = 'b'.repeat(64);
 const adminHeaders = { cookie: '__Host-spa_admi=' + token, origin: 'https://test.example' };
 const customerHeaders = { authorization: 'Bearer customer-test' };
@@ -85,11 +86,26 @@ const seed = () => {
   db.docs.set('settings/store', { points: { step: 8000, amount: 3 }, shipping: 1000 });
 };
 const send = async (handler, path, method, headers, payload) => {
-  const result = await handler({ path, httpMethod: method, headers, body: JSON.stringify(payload) });
-  return { status: result.statusCode, ...JSON.parse(result.body) };
+  const request = new Request('https://test.example' + path, { method, headers, body: JSON.stringify(payload) });
+  const response = await handler(request);
+  return { status: response.status, ...await response.json() };
 };
 const customer = (path, body) => send(publicApi, '/api/' + path, body ? 'POST' : 'GET', customerHeaders, body);
 const admin = (path, body) => send(privateApi, '/api/admi/' + path, body ? 'POST' : 'GET', adminHeaders, body);
+
+test('las funciones modernas mantienen rutas separadas y la cookie de cierre', async () => {
+  seed();
+  assert.equal(publicRoute.path, '/api/:action');
+  assert.equal(privateRoute.path, '/api/admi/:action');
+  const unauthorized = await privateApi(new Request('https://test.example/api/admi/session'));
+  assert.equal(unauthorized.status, 401);
+  const logout = await privateApi(new Request('https://test.example/api/admi/logout', {
+    method: 'POST', headers: adminHeaders, body: '{}',
+  }));
+  assert.equal(logout.status, 200);
+  assert.match(logout.headers.get('set-cookie'), /Secure; HttpOnly; SameSite=Strict; Max-Age=0/);
+  assert.equal((await admin('session')).status, 401);
+});
 
 test('la configuración web devuelve solo cuatro campos públicos y falla si falta uno', async () => {
   const env = {

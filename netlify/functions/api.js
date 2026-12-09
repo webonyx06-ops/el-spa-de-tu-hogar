@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { dispatch } from './http.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { store } from './admin-security.js';
@@ -321,7 +322,13 @@ async function counterSale(db, body, admin, commit) {
   });
 }
 
-export async function handler(event) {
+export const config = { path: '/api/:action' };
+
+export default function api(request) {
+  return dispatch(request, handleRequest);
+}
+
+async function handleRequest(event) {
   try {
     const method = event.httpMethod;
     const path = event.path.split('/').filter(Boolean).at(-1);
