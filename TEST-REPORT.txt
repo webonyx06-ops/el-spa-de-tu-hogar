@@ -1,4 +1,12 @@
-El Spa de tu Hogar · Alpha 0.4.0
+El Spa de tu Hogar · Alpha 0.4.1
+
+Resultado actual de la corrección Netlify
+- 26 pruebas aprobadas.
+- Compilación de producción local aprobada con Vite 6.4.6 y Node.js 24, usando las dependencias instaladas en la computadora.
+- Se inyectó una clave ficticia en VITE_FIREBASE_API_KEY durante la compilación. El valor no apareció en dist.
+- Se incluyó el lockfile de esas dependencias. Queda pendiente la publicación y comprobación en Netlify.
+
+Registro previo de Alpha 0.4.0
 
 Ejecutado
 - Node.js v24.22.3.

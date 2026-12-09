@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 0.4.1-alpha
+
+- La tienda carga los cuatro campos públicos de Firebase desde `/api/firebase-config` al abrirse. Vite ya no incorpora la clave web del proyecto en su salida de compilación.
+- El endpoint publica solo configuración de la app web comercial. Las credenciales administrativas y de cuentas de servicio se quedan en el servidor.
+- Compilación de producción local aprobada y 26 pruebas aprobadas. Se incluye el lockfile de las dependencias instaladas. La verificación en Netlify queda pendiente.
+
 ## 0.4.0-alpha
 
 - Cotización del pedido en servidor, confirmación del importe, recuperación del enlace y movimientos de puntos en la cuenta.

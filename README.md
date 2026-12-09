@@ -1,4 +1,4 @@
-# El Spa de tu Hogar · Alpha 0.4.0
+# El Spa de tu Hogar · Alpha 0.4.1
 
 Continuación del ZIP Alpha 0.3.0. Tienda en React/Vite, catálogo y pedidos en Firestore, autenticación de clientes en Firebase y servidor en Netlify Functions. El panel sigue en `/admi`, con otro proyecto de identidad. El logo conserva los mismos bytes.
 
@@ -18,4 +18,4 @@ Continuación del ZIP Alpha 0.3.0. Tienda en React/Vite, catálogo y pedidos en 
 - `TEST-REPORT.txt`: verificaciones ejecutadas, entorno y pruebas pendientes.
 - `AUDITORIA.md`: revisión de estructura, errores, limitaciones y ruta hacia Alpha 0.5.0.
 
-Estado de entrega: 22 pruebas unitarias y tres integraciones con Firestore/Auth sustituidos usando los handlers del proyecto. La compilación de producción y la integración con Firebase, Netlify y WhatsApp quedan pendientes. No se desplegó ni se contrataron servicios.
+Estado de entrega: 26 pruebas locales aprobadas, incluidas cuatro integraciones con Firestore/Auth sustituidos y la nueva configuración web. Se ejecutó la compilación de producción con Vite y se verificó que no incorporó la clave de prueba. La integración con Firebase, Netlify y WhatsApp queda pendiente. No se desplegó ni se contrataron servicios.

@@ -91,6 +91,32 @@ const send = async (handler, path, method, headers, payload) => {
 const customer = (path, body) => send(publicApi, '/api/' + path, body ? 'POST' : 'GET', customerHeaders, body);
 const admin = (path, body) => send(privateApi, '/api/admi/' + path, body ? 'POST' : 'GET', adminHeaders, body);
 
+test('la configuración web devuelve solo cuatro campos públicos y falla si falta uno', async () => {
+  const env = {
+    VITE_FIREBASE_API_KEY: 'public-test-key',
+    VITE_FIREBASE_AUTH_DOMAIN: 'tienda.example.test',
+    VITE_FIREBASE_PROJECT_ID: 'tienda-test',
+    VITE_FIREBASE_APP_ID: 'test-app',
+    ADMIN_FIREBASE_API_KEY: 'admin-test-key',
+    ADMIN_FIREBASE_SERVICE_ACCOUNT_JSON: 'private-test-value',
+  };
+  const previous = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
+  try {
+    Object.assign(process.env, env);
+    assert.deepEqual(await customer('firebase-config'), {
+      status: 200, apiKey: 'public-test-key', authDomain: 'tienda.example.test',
+      projectId: 'tienda-test', appId: 'test-app',
+    });
+    delete process.env.VITE_FIREBASE_APP_ID;
+    assert.equal((await customer('firebase-config')).status, 503);
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
 test('cotización, pedido, WhatsApp, inventario, pago, movimientos y estadísticas usan los handlers reales', async () => {
   seed();
   const profile = { name: 'Cliente de prueba', phone: '1155555555', address: 'Dirección de prueba' };
