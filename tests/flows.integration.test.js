@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 
 const modules = {
@@ -69,8 +70,8 @@ function memoryDatabase() {
 const db = globalThis.testDb = memoryDatabase();
 process.env.FIREBASE_SERVICE_ACCOUNT_JSON = '{"project_id":"commercial-fixture"}';
 process.env.ADMIN_ORIGIN = 'https://test.example';
-const { default: publicApi, config: publicRoute } = await import('../netlify/functions/api.js');
-const { default: privateApi, config: privateRoute } = await import('../netlify/functions/admin-api.js');
+const { default: publicApi, config: publicRoute } = await import('../netlify/endpoints/api.js');
+const { default: privateApi, config: privateRoute } = await import('../netlify/endpoints/admin-api.js');
 const token = 'b'.repeat(64);
 const adminHeaders = { cookie: '__Host-spa_admi=' + token, origin: 'https://test.example' };
 const customerHeaders = { authorization: 'Bearer customer-test' };
@@ -105,6 +106,13 @@ test('las funciones modernas mantienen rutas separadas y la cookie de cierre', a
   assert.equal(logout.status, 200);
   assert.match(logout.headers.get('set-cookie'), /Secure; HttpOnly; SameSite=Strict; Max-Age=0/);
   assert.equal((await admin('session')).status, 401);
+});
+
+test('Netlify solo descubre las dos entradas y no los módulos compartidos', () => {
+  const config = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+  const functions = config.split('[functions]')[1].split(/\r?\n\[/)[0];
+  assert.match(functions, /^directory = "netlify\/endpoints"$/m);
+  assert.deepEqual(readdirSync(new URL('../netlify/endpoints/', import.meta.url)).sort(), ['admin-api.js', 'api.js']);
 });
 
 test('la configuración web devuelve solo cuatro campos públicos y falla si falta uno', async () => {

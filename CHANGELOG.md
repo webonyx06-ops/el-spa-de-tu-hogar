@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 0.4.3-alpha
+
+- La carpeta de publicación de Netlify Functions contiene solo las dos entradas HTTP. Los nueve módulos internos que Netlify intentaba publicar como funciones quedaron fuera del descubrimiento.
+- Compilación local y 28 pruebas aprobadas. Publicación real pendiente.
+
 ## 0.4.2-alpha
 
 - Las APIs pública y administrativa usan el formato actual de Netlify Functions. Se mantienen las rutas de la tienda y del panel y se elimina la dependencia del límite de 4 KB del modo Lambda compatible.

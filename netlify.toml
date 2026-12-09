@@ -2,6 +2,7 @@
 command = "npm run build"
 publish = "dist"
 [functions]
+directory = "netlify/endpoints"
 node_bundler = "esbuild"
 [[redirects]]
 from = "/admi"
